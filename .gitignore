@@ -1,0 +1,5 @@
+venv/
+.vscode/
+*.sh
+crypto_store/
+__pycache__/

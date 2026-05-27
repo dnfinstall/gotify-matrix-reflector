@@ -1,0 +1,16 @@
+services:
+
+  gotify-telegram:
+    image: gotify-telegram-reflector
+    container_name: gotify-telegram-reflector
+    restart: unless-stopped
+    environment:
+      - GOTIFY_URL=gotify.server
+      - GOTIFY_CLIENT_TOKEN=654321
+      - GOTIFY_CLIENT_APP=123456abc
+      - GOTIFY_DENY_APPS=HA,Matrix
+      - MATRIX_SERVER=https://matrix.mydomain.com
+      - MATRIX_BOT_USER=BotName
+      - MATRIX_BOT_PASS=1a2b3c4d
+      - MATRIX_ROOM_NAME=MyRoom
+      - SSO_SERVER=https://sso.mydomain.com
