@@ -1,8 +1,8 @@
 services:
 
-  gotify-telegram:
-    image: gotify-telegram-reflector
-    container_name: gotify-telegram-reflector
+  gotify-matrix:
+    image: gotify-matrix-reflector
+    container_name: gotify-matrix-reflector
     restart: unless-stopped
     environment:
       - GOTIFY_URL=gotify.server
