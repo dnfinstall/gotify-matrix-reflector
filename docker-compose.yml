@@ -4,6 +4,8 @@ services:
     image: gotify-matrix-reflector
     container_name: gotify-matrix-reflector
     restart: unless-stopped
+    volumes:
+      - ./avatar.jpg:/app/avatar.jpg  #optional
     environment:
       - GOTIFY_URL=gotify.server
       - GOTIFY_CLIENT_TOKEN=654321

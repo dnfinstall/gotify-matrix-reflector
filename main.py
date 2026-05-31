@@ -18,6 +18,8 @@ from nio import (
     JoinError,
     LoginError,
     SyncError,
+    ProfileGetAvatarResponse,
+    UploadResponse,
 )
 from oidc import get_login_token
 from typing import cast, Any
@@ -68,6 +70,40 @@ async def websocket_gotify(bot: AsyncClient) -> None:
         await message_handler(websocket, bot)
 
 
+async def set_avatar(bot: AsyncClient):
+    avatar_file = "avatar.jpg"
+
+    if not os.path.exists(avatar_file):
+        logging.info(f"Avatar file '{avatar_file}' not found.")
+        return
+
+    logging.info("Checking current bot profile...")
+    response = await bot.get_avatar(bot.user_id)
+
+    mxc = None
+    if isinstance(response, ProfileGetAvatarResponse):
+        mxc = response.avatar_url
+
+    if mxc:
+        logging.info(f"Avatar already exists on server: {mxc}")
+        return
+    else:
+        logging.info("No avatar found. Preparing local file upload...")
+        with open(avatar_file, "rb") as f:
+            upload_resp, _ = await bot.upload(
+                data_provider=f, content_type="image/jpg", filename=avatar_file
+            )
+
+            if isinstance(upload_resp, UploadResponse):
+                mxc = upload_resp.content_uri
+                logging.info(f"Uploaded successfully! Generated URI: {mxc}")
+
+                await bot.set_avatar(mxc)
+                logging.info("Profile updated with the new avatar.")
+            else:
+                logging.info(f"Failed to upload asset: {upload_resp.message}")
+
+
 async def start_bot(bot: AsyncClient):
 
     async def invite_handler(room: MatrixRoom, event: Event):
@@ -116,6 +152,8 @@ async def start_bot(bot: AsyncClient):
         return
 
     logging.info(f"Login: {config.MATRIX_BOT_USER}")
+
+    await set_avatar(bot)
 
     # skip history
     sync_history = await bot.sync(timeout=30000, full_state=True)
