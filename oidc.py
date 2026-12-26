@@ -57,6 +57,14 @@ def run_automated_browser_login(sso_start_url: str, callback_base_url: str) -> s
         except Exception:
             pass
 
+        try:
+            continue_btn = WebDriverWait(driver, 5).until(
+                EC.element_to_be_clickable((By.CLASS_NAME, "auth-continue-link"))
+            )
+            continue_btn.click()
+        except Exception:
+            pass
+
         logging.info("Awaiting final loop redirect back to your app callback...")
         WebDriverWait(driver, 15).until(EC.url_contains(callback_base_url))
 

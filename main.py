@@ -113,6 +113,7 @@ async def start_bot(bot: AsyncClient):
             logging.info(f"Successfully joined room: {room.room_id}")
         elif isinstance(response, JoinError):
             logging.error(f"Failed to join room: {response.message}")
+            raise Exception(f"Failed to join room")
 
     async def message_handler(room: MatrixRoom, event: Event):
         """Reflect the user message to Gotify."""
@@ -137,9 +138,9 @@ async def start_bot(bot: AsyncClient):
         logging.info("Starting OIDC authentication loop...")
         try:
             login_token = get_login_token()
-        except Exception as e:
-            logging.error(f"Failed authentication: {e}")
-            return
+        except Exception:
+            logging.error(f"Failed authentication")
+            raise
 
         login_response = await bot.login(token=login_token, device_name="Bot Device")
     else:
@@ -148,8 +149,7 @@ async def start_bot(bot: AsyncClient):
         )
 
     if isinstance(login_response, LoginError):
-        logging.error(f"Failed matrix login: {login_response.message}")
-        return
+        raise Exception(f"Failed matrix login: {login_response.message}")
 
     logging.info(f"Login: {config.MATRIX_BOT_USER}")
 
@@ -196,7 +196,8 @@ async def main() -> None:
     try:
         await asyncio.gather(gotify_task, bot_task)
     finally:
-        await bot.logout()
+        if bot.logged_in:
+            await bot.logout()
         await bot.close()
         logging.info("Bot is offline...")
 

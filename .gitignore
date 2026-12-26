@@ -3,3 +3,4 @@ venv/
 *.sh
 crypto_store/
 __pycache__/
+.env
